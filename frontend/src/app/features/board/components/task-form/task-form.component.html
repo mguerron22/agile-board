@@ -1,0 +1,74 @@
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+    [modal]="true"
+    [style]="{ width: '460px' }"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="isEditing ? 'Editar tarea' : 'Nueva tarea'"
+>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="p-fluid">
+        <div class="field">
+            <label for="taskTitle">Título</label>
+            <input id="taskTitle" type="text" pInputText formControlName="title" maxlength="200" />
+            <small class="p-error" *ngIf="title.touched && title.invalid">
+                <ng-container *ngIf="title.errors?.['required']">El título es obligatorio.</ng-container>
+                <ng-container *ngIf="title.errors?.['maxlength']">Máximo 200 caracteres.</ng-container>
+                <ng-container *ngIf="title.errors?.['server']">{{ title.errors?.['server'] }}</ng-container>
+            </small>
+        </div>
+
+        <div class="field">
+            <label for="taskDescription">Descripción</label>
+            <textarea id="taskDescription" pInputTextarea formControlName="description" rows="3" maxlength="2000"></textarea>
+            <small class="p-error" *ngIf="description.touched && description.errors?.['maxlength']">
+                Máximo 2000 caracteres.
+            </small>
+        </div>
+
+        <div class="formgrid grid">
+            <div class="field col-12 md:col-6">
+                <label for="taskPriority">Prioridad</label>
+                <p-dropdown
+                    inputId="taskPriority"
+                    [options]="priorityOptions"
+                    formControlName="priority"
+                    optionLabel="label"
+                    optionValue="value"
+                    appendTo="body"
+                ></p-dropdown>
+            </div>
+
+            <div class="field col-12 md:col-6">
+                <label for="taskAssignee">Responsable</label>
+                <p-dropdown
+                    inputId="taskAssignee"
+                    [options]="assigneeOptions"
+                    formControlName="assigneeUserId"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="true"
+                    placeholder="Sin asignar"
+                    appendTo="body"
+                ></p-dropdown>
+            </div>
+        </div>
+
+        <div class="field" *ngIf="!isEditing">
+            <label for="taskColumn">Columna</label>
+            <p-dropdown
+                inputId="taskColumn"
+                [options]="columnOptions"
+                formControlName="boardColumnId"
+                optionLabel="label"
+                optionValue="value"
+                appendTo="body"
+            ></p-dropdown>
+        </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancelar" class="p-button-text" (click)="close()" [disabled]="saving()"></button>
+        <button pButton type="button" label="Guardar" icon="pi pi-check" (click)="submit()" [loading]="saving()"></button>
+    </ng-template>
+</p-dialog>

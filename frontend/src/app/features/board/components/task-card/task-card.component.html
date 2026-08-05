@@ -1,0 +1,33 @@
+<div class="task-card surface-card border-round p-3 shadow-1">
+    <div class="flex justify-content-between align-items-start gap-2">
+        <span class="task-title font-medium">{{ task.title }}</span>
+        <div class="task-actions flex gap-1">
+            <button
+                pButton
+                icon="pi pi-pencil"
+                class="p-button-text p-button-sm p-button-rounded"
+                pTooltip="Editar"
+                (click)="edit.emit(task)"
+            ></button>
+            <button
+                pButton
+                icon="pi pi-trash"
+                class="p-button-text p-button-sm p-button-rounded p-button-danger"
+                pTooltip="Eliminar"
+                (click)="remove.emit(task)"
+            ></button>
+        </div>
+    </div>
+
+    <p class="task-description text-color-secondary text-sm mt-1 mb-2" *ngIf="task.description">
+        {{ task.description }}
+    </p>
+
+    <div class="flex justify-content-between align-items-center mt-2">
+        <app-priority-tag [priority]="task.priority"></app-priority-tag>
+        <span class="flex align-items-center gap-1 text-sm text-color-secondary">
+            <i class="pi pi-user"></i>
+            {{ task.assigneeName ?? 'Sin asignar' }}
+        </span>
+    </div>
+</div>

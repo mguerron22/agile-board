@@ -1,0 +1,93 @@
+<div class="card mb-3">
+    <div class="flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="flex align-items-center gap-2">
+            <button pButton icon="pi pi-arrow-left" class="p-button-text" (click)="back()"></button>
+            <h5 class="m-0">{{ state.project()?.name ?? 'Tablero' }}</h5>
+            <span class="connection-status text-sm flex align-items-center gap-1" [ngClass]="realtime.status()">
+                <i class="pi pi-circle-fill" style="font-size: 0.6rem"></i>
+                {{ statusLabel(realtime.status()) }}
+            </span>
+        </div>
+
+        <form [formGroup]="filterForm" class="flex flex-wrap align-items-center gap-2">
+            <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input pInputText formControlName="search" placeholder="Buscar tarea" />
+            </span>
+            <p-dropdown
+                formControlName="assigneeUserId"
+                [options]="assigneeOptions"
+                optionLabel="label"
+                optionValue="value"
+                [showClear]="true"
+                placeholder="Responsable"
+            ></p-dropdown>
+            <p-dropdown
+                formControlName="priority"
+                [options]="priorityOptions"
+                optionLabel="label"
+                optionValue="value"
+                [showClear]="true"
+                placeholder="Prioridad"
+            ></p-dropdown>
+            <button pButton type="button" icon="pi pi-times" label="Limpiar" class="p-button-text" (click)="clearFilters()"></button>
+        </form>
+
+        <div class="flex gap-2">
+            <button
+                pButton
+                type="button"
+                icon="pi pi-file-pdf"
+                label="PDF"
+                class="p-button-outlined p-button-danger"
+                [loading]="downloading()"
+                (click)="downloadPdf()"
+                pTooltip="Descargar reporte PDF (con los filtros actuales)"
+            ></button>
+            <button
+                pButton
+                type="button"
+                icon="pi pi-file-excel"
+                label="Excel"
+                class="p-button-outlined p-button-success"
+                [loading]="downloading()"
+                (click)="downloadExcel()"
+                pTooltip="Descargar reporte Excel (con los filtros actuales)"
+            ></button>
+        </div>
+    </div>
+
+    <small class="text-color-secondary" *ngIf="state.hasActiveFilters()">
+        <i class="pi pi-info-circle"></i>
+        Filtro activo: arrastrar tareas está deshabilitado para no alterar el orden real.
+    </small>
+</div>
+
+<div class="flex justify-content-center p-6" *ngIf="state.loading()">
+    <p-progressSpinner></p-progressSpinner>
+</div>
+
+<div class="board-scroll" *ngIf="!state.loading()" cdkDropListGroup>
+    <div class="flex gap-3 align-items-start">
+        <app-board-column
+            *ngFor="let column of state.filteredColumns()"
+            [column]="column"
+            [dragDisabled]="state.hasActiveFilters()"
+            (addTask)="addTask($event)"
+            (editTask)="editTask($event)"
+            (removeTask)="confirmDelete($event)"
+            (taskDropped)="onTaskDropped($event)"
+        ></app-board-column>
+
+        <div class="text-color-secondary p-3" *ngIf="state.filteredColumns().length === 0">
+            Este proyecto no tiene columnas. Créelas desde el detalle del proyecto.
+        </div>
+    </div>
+</div>
+
+<app-task-form
+    [projectId]="projectId"
+    [columns]="state.columns()"
+    [members]="state.members()"
+    (saved)="onTaskSaved($event)"
+></app-task-form>

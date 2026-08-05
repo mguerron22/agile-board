@@ -1,0 +1,22 @@
+.board-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 1rem;
+}
+
+.board-scroll > div {
+    min-width: min-content;
+}
+
+.connection-status {
+    &.connected {
+        color: var(--green-500);
+    }
+    &.connecting,
+    &.reconnecting {
+        color: var(--yellow-600);
+    }
+    &.disconnected {
+        color: var(--surface-400);
+    }
+}

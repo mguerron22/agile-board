@@ -1,0 +1,48 @@
+<div class="card">
+    <div class="flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="m-0">Columnas del tablero</h5>
+        <button pButton icon="pi pi-plus" label="Nueva columna" (click)="openCreate()"></button>
+    </div>
+
+    <p-progressSpinner *ngIf="loading()" styleClass="w-2rem h-2rem"></p-progressSpinner>
+
+    <p class="text-color-secondary" *ngIf="!loading() && columns().length === 0">
+        No hay columnas. Cree la primera con "Nueva columna".
+    </p>
+
+    <p class="text-color-secondary text-sm mb-2" *ngIf="columns().length > 0">
+        Arrastre para reordenar. El orden se guarda automáticamente.
+    </p>
+
+    <div cdkDropList (cdkDropListDropped)="drop($event)" class="flex flex-column gap-2">
+        <div
+            *ngFor="let column of columns()"
+            cdkDrag
+            class="column-row flex align-items-center justify-content-between p-3 border-round surface-100"
+        >
+            <div class="flex align-items-center gap-2">
+                <i class="pi pi-bars cursor-move text-color-secondary" cdkDragHandle></i>
+                <span class="font-medium">{{ column.name }}</span>
+            </div>
+            <div class="flex gap-1">
+                <button
+                    pButton
+                    icon="pi pi-pencil"
+                    class="p-button-text p-button-sm"
+                    pTooltip="Renombrar"
+                    (click)="openEdit(column)"
+                ></button>
+                <button
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-text p-button-danger p-button-sm"
+                    pTooltip="Eliminar"
+                    (click)="confirmDelete(column)"
+                ></button>
+            </div>
+            <div class="column-placeholder" *cdkDragPlaceholder></div>
+        </div>
+    </div>
+
+    <app-column-form [projectId]="projectId" (saved)="onSaved()"></app-column-form>
+</div>

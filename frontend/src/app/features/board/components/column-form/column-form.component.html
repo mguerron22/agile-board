@@ -1,0 +1,26 @@
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+    [modal]="true"
+    [style]="{ width: '380px' }"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="isEditing ? 'Editar columna' : 'Nueva columna'"
+>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="p-fluid">
+        <div class="field">
+            <label for="columnName">Nombre</label>
+            <input id="columnName" type="text" pInputText formControlName="name" maxlength="100" />
+            <small class="p-error" *ngIf="name.touched && name.invalid">
+                <ng-container *ngIf="name.errors?.['required']">El nombre es obligatorio.</ng-container>
+                <ng-container *ngIf="name.errors?.['maxlength']">Máximo 100 caracteres.</ng-container>
+                <ng-container *ngIf="name.errors?.['server']">{{ name.errors?.['server'] }}</ng-container>
+            </small>
+        </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancelar" class="p-button-text" (click)="close()" [disabled]="saving()"></button>
+        <button pButton type="button" label="Guardar" icon="pi pi-check" (click)="submit()" [loading]="saving()"></button>
+    </ng-template>
+</p-dialog>
