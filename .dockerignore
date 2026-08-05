@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/out/
+.git/
+.vs/
+.idea/
+**/*.user
+.env
+docs/
+tests/
+# Se ignora global.json para que la imagen use su SDK .NET 8 sin exigir un feature band concreto.
+global.json
