@@ -1,0 +1,56 @@
+<div class="card">
+    <h5>Miembros</h5>
+
+    <form
+        *ngIf="isOwner"
+        [formGroup]="addForm"
+        (ngSubmit)="addMember()"
+        class="flex flex-wrap align-items-start gap-2 mb-3"
+    >
+        <div class="flex flex-column">
+            <span class="p-input-icon-left">
+                <i class="pi pi-envelope"></i>
+                <input pInputText formControlName="email" placeholder="Correo del usuario" />
+            </span>
+            <small class="p-error mt-1" *ngIf="addForm.controls.email.touched && addForm.controls.email.invalid">
+                Ingrese un correo válido.
+            </small>
+        </div>
+        <button pButton type="submit" icon="pi pi-user-plus" label="Agregar" [loading]="saving()"></button>
+    </form>
+
+    <p-table [value]="members()" [loading]="loading()" responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th *ngIf="isOwner" style="width: 6rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-member>
+            <tr>
+                <td>{{ member.name }}</td>
+                <td>{{ member.email }}</td>
+                <td>{{ roleLabel(member.role) }}</td>
+                <td *ngIf="isOwner">
+                    <button
+                        *ngIf="!isOwnerRole(member)"
+                        pButton
+                        icon="pi pi-trash"
+                        class="p-button-text p-button-danger"
+                        pTooltip="Quitar"
+                        (click)="confirmRemove(member)"
+                    ></button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td [attr.colspan]="isOwner ? 4 : 3" class="text-center p-3 text-color-secondary">
+                    Sin miembros.
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
