@@ -1,0 +1,197 @@
+### AgileBoard API — ejemplos de llamadas HTTP
+### Ejecutable con la extensión "REST Client" (VS Code) o el cliente .http de Rider.
+### Los @name permiten encadenar respuestas (token, ids) entre peticiones.
+
+@host = http://localhost:8080
+@contentType = application/json
+
+### 1. Health check (público)
+GET {{host}}/health
+
+### 2. Login (público) — captura el token
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@agileboard.local",
+  "password": "Admin123*"
+}
+
+###
+@token = {{login.response.body.token}}
+
+### 3. Usuario autenticado
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Crear proyecto — captura el projectId
+# @name createProject
+POST {{host}}/api/projects
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Proyecto Scrum Demo",
+  "description": "Tablero de ejemplo",
+  "startDate": "2024-06-01",
+  "expectedEndDate": "2024-12-31"
+}
+
+###
+@projectId = {{createProject.response.body.id}}
+
+### 5. Listar proyectos (paginado + filtros)
+GET {{host}}/api/projects?pageNumber=1&pageSize=10&search=scrum&status=Planning
+Authorization: Bearer {{token}}
+
+### 6. Obtener proyecto por id
+GET {{host}}/api/projects/{{projectId}}
+Authorization: Bearer {{token}}
+
+### 7. Actualizar proyecto
+PUT {{host}}/api/projects/{{projectId}}
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Proyecto Scrum Demo (activo)",
+  "description": "Actualizado",
+  "startDate": "2024-06-01",
+  "expectedEndDate": "2024-12-31",
+  "status": "Active"
+}
+
+### 8. Miembros — listar
+GET {{host}}/api/projects/{{projectId}}/members
+Authorization: Bearer {{token}}
+
+### 9. Miembros — agregar por correo (solo propietario)
+POST {{host}}/api/projects/{{projectId}}/members
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "email": "member@agileboard.local"
+}
+
+### 10. Crear columna — captura columnId
+# @name createColumn
+POST {{host}}/api/projects/{{projectId}}/columns
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Por hacer"
+}
+
+###
+@columnId = {{createColumn.response.body.id}}
+
+### 11. Crear una segunda columna
+# @name createColumn2
+POST {{host}}/api/projects/{{projectId}}/columns
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "En progreso"
+}
+
+###
+@columnId2 = {{createColumn2.response.body.id}}
+
+### 12. Listar columnas
+GET {{host}}/api/projects/{{projectId}}/columns
+Authorization: Bearer {{token}}
+
+### 13. Renombrar columna
+PUT {{host}}/api/projects/{{projectId}}/columns/{{columnId}}
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Backlog"
+}
+
+### 14. Reordenar columnas (transaccional)
+PUT {{host}}/api/projects/{{projectId}}/columns/reorder
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "columns": [
+    { "columnId": "{{columnId2}}", "position": 0 },
+    { "columnId": "{{columnId}}", "position": 1 }
+  ]
+}
+
+### 15. Crear tarea — captura taskId (posición calculada por el servidor)
+# @name createTask
+POST {{host}}/api/projects/{{projectId}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Diseñar la API",
+  "description": "Definir endpoints REST",
+  "priority": "High",
+  "boardColumnId": "{{columnId}}"
+}
+
+###
+@taskId = {{createTask.response.body.id}}
+
+### 16. Listar tareas (con filtros opcionales)
+GET {{host}}/api/projects/{{projectId}}/tasks?priority=High&search=API
+Authorization: Bearer {{token}}
+
+### 17. Obtener tarea por id
+GET {{host}}/api/projects/{{projectId}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 18. Actualizar tarea
+PUT {{host}}/api/projects/{{projectId}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Diseñar la API REST",
+  "description": "Endpoints y contratos",
+  "priority": "Critical",
+  "assigneeUserId": null
+}
+
+### 19. Mover / reordenar tarea (transaccional; notifica por SignalR tras el commit)
+PUT {{host}}/api/projects/{{projectId}}/tasks/{{taskId}}/move
+Authorization: Bearer {{token}}
+Content-Type: {{contentType}}
+
+{
+  "targetColumnId": "{{columnId2}}",
+  "targetPosition": 0
+}
+
+### 20. Tablero completo (proyecto + miembros + columnas con tareas ordenadas)
+GET {{host}}/api/projects/{{projectId}}/board
+Authorization: Bearer {{token}}
+
+### 21. Reporte PDF (admite filtros ?assigneeUserId= &priority= &search=)
+GET {{host}}/api/projects/{{projectId}}/reports/pdf
+Authorization: Bearer {{token}}
+
+### 22. Reporte Excel
+GET {{host}}/api/projects/{{projectId}}/reports/excel?priority=Critical
+Authorization: Bearer {{token}}
+
+### 23. Eliminar tarea (204)
+DELETE {{host}}/api/projects/{{projectId}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### 24. Eliminar columna (409 si contiene tareas)
+DELETE {{host}}/api/projects/{{projectId}}/columns/{{columnId}}
+Authorization: Bearer {{token}}
+
+### 25. Eliminar proyecto (solo propietario, 204)
+DELETE {{host}}/api/projects/{{projectId}}
+Authorization: Bearer {{token}}
