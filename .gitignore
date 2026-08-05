@@ -1,0 +1,25 @@
+## .NET build artifacts
+bin/
+obj/
+out/
+*.user
+*.suo
+
+## Rider / VS
+.idea/
+.vs/
+*.DotSettings.user
+
+## Test results
+[Tt]est[Rr]esults/
+*.trx
+coverage/
+*.coverage
+
+## Secrets / local environment
+.env
+appsettings.*.local.json
+
+## OS
+Thumbs.db
+.DS_Store
