@@ -1,0 +1,63 @@
+<div class="login-wrapper flex align-items-center justify-content-center min-h-screen p-3">
+    <div class="surface-card p-4 sm:p-6 shadow-2 border-round w-full" style="max-width: 420px">
+        <div class="text-center mb-5">
+            <div class="text-primary text-3xl font-bold mb-2">AgileBoard</div>
+            <span class="text-color-secondary">Inicie sesión para continuar</span>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="field mb-3">
+                <label for="email" class="block font-medium mb-2">Correo electrónico</label>
+                <input
+                    id="email"
+                    type="email"
+                    pInputText
+                    formControlName="email"
+                    class="w-full"
+                    autocomplete="username"
+                    placeholder="usuario@dominio.com"
+                    [class.ng-invalid]="email.invalid && email.touched"
+                    aria-describedby="email-error"
+                />
+                <small id="email-error" class="p-error block mt-1" *ngIf="email.touched && email.invalid">
+                    <ng-container *ngIf="email.errors?.['required']">El correo es obligatorio.</ng-container>
+                    <ng-container *ngIf="email.errors?.['email']">El correo no tiene un formato válido.</ng-container>
+                </small>
+            </div>
+
+            <div class="field mb-4">
+                <label for="password" class="block font-medium mb-2">Contraseña</label>
+                <p-password
+                    inputId="password"
+                    formControlName="password"
+                    [feedback]="false"
+                    [toggleMask]="true"
+                    styleClass="w-full"
+                    inputStyleClass="w-full"
+                    autocomplete="current-password"
+                    placeholder="Su contraseña"
+                ></p-password>
+                <small class="p-error block mt-1" *ngIf="password.touched && password.invalid">
+                    La contraseña es obligatoria.
+                </small>
+            </div>
+
+            <p-message
+                *ngIf="errorMessage()"
+                severity="error"
+                [text]="errorMessage()!"
+                styleClass="w-full mb-3"
+            ></p-message>
+
+            <button
+                pButton
+                type="submit"
+                class="w-full"
+                label="Iniciar sesión"
+                icon="pi pi-sign-in"
+                [loading]="loading()"
+                [disabled]="loading()"
+            ></button>
+        </form>
+    </div>
+</div>

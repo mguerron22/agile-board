@@ -1,0 +1,7 @@
+.login-wrapper {
+    background: linear-gradient(180deg, var(--primary-color) 0%, rgba(33, 150, 243, 0) 30%);
+}
+
+:host ::ng-deep .p-password input {
+    width: 100%;
+}
