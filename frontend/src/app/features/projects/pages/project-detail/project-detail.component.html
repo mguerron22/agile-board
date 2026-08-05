@@ -1,0 +1,55 @@
+<ng-container *ngIf="project() as p; else loadingTpl">
+    <div class="card">
+        <div class="flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+            <div>
+                <h4 class="m-0">{{ p.name }}</h4>
+                <div class="mt-2"><app-status-tag [status]="p.status"></app-status-tag></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button pButton icon="pi pi-arrow-left" label="Volver" class="p-button-text" (click)="back()"></button>
+                <button pButton icon="pi pi-th-large" label="Tablero" (click)="openBoard()"></button>
+                <button
+                    *ngIf="isOwner"
+                    pButton
+                    icon="pi pi-pencil"
+                    label="Editar"
+                    class="p-button-outlined"
+                    (click)="edit()"
+                ></button>
+                <button
+                    *ngIf="isOwner"
+                    pButton
+                    icon="pi pi-trash"
+                    label="Eliminar"
+                    class="p-button-outlined p-button-danger"
+                    (click)="confirmDelete()"
+                ></button>
+            </div>
+        </div>
+
+        <p class="text-color-secondary" *ngIf="p.description">{{ p.description }}</p>
+
+        <div class="grid mt-2">
+            <div class="col-6 md:col-3">
+                <span class="block text-500 text-sm">Inicio</span>
+                <span class="font-medium">{{ p.startDate }}</span>
+            </div>
+            <div class="col-6 md:col-3">
+                <span class="block text-500 text-sm">Fin previsto</span>
+                <span class="font-medium">{{ p.expectedEndDate ?? '—' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <app-members-manager [projectId]="p.id" [isOwner]="isOwner"></app-members-manager>
+
+    <app-columns-manager [projectId]="p.id"></app-columns-manager>
+
+    <app-project-form (saved)="onSaved($event)"></app-project-form>
+</ng-container>
+
+<ng-template #loadingTpl>
+    <div class="card flex justify-content-center p-6">
+        <p-progressSpinner></p-progressSpinner>
+    </div>
+</ng-template>

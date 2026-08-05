@@ -1,0 +1,89 @@
+<div class="card">
+    <div class="flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="m-0">Proyectos</h5>
+        <button pButton icon="pi pi-plus" label="Nuevo proyecto" (click)="openCreate()"></button>
+    </div>
+
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="flex flex-wrap gap-2 mb-3">
+        <span class="p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input pInputText formControlName="search" placeholder="Buscar por nombre" />
+        </span>
+        <p-dropdown
+            formControlName="status"
+            [options]="statusOptions"
+            optionLabel="label"
+            optionValue="value"
+            [showClear]="true"
+            placeholder="Estado"
+        ></p-dropdown>
+        <button pButton type="submit" icon="pi pi-filter" label="Filtrar"></button>
+        <button pButton type="button" icon="pi pi-times" label="Limpiar" class="p-button-text" (click)="clearFilters()"></button>
+    </form>
+
+    <p-table
+        [value]="items()"
+        [lazy]="true"
+        (onLazyLoad)="onLazyLoad($event)"
+        [paginator]="true"
+        [rows]="rows()"
+        [first]="first()"
+        [totalRecords]="totalItems()"
+        [loading]="loading()"
+        [rowsPerPageOptions]="[5, 10, 20]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="{first}-{last} de {totalRecords}"
+        responsiveLayout="scroll"
+    >
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th>Inicio</th>
+                <th>Fin previsto</th>
+                <th style="width: 13rem">Acciones</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-project>
+            <tr>
+                <td>
+                    <a class="cursor-pointer text-primary font-medium" (click)="openDetail(project)">
+                        {{ project.name }}
+                    </a>
+                </td>
+                <td><app-status-tag [status]="project.status"></app-status-tag></td>
+                <td>{{ project.startDate }}</td>
+                <td>{{ project.expectedEndDate ?? '—' }}</td>
+                <td>
+                    <button pButton icon="pi pi-th-large" class="p-button-text" pTooltip="Abrir tablero" (click)="openBoard(project)"></button>
+                    <button pButton icon="pi pi-eye" class="p-button-text" pTooltip="Ver detalle" (click)="openDetail(project)"></button>
+                    <button
+                        *ngIf="isOwner(project)"
+                        pButton
+                        icon="pi pi-pencil"
+                        class="p-button-text"
+                        pTooltip="Editar"
+                        (click)="openEdit(project)"
+                    ></button>
+                    <button
+                        *ngIf="isOwner(project)"
+                        pButton
+                        icon="pi pi-trash"
+                        class="p-button-text p-button-danger"
+                        pTooltip="Eliminar"
+                        (click)="confirmDelete(project)"
+                    ></button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="5" class="text-center p-4 text-color-secondary">
+                    No se encontraron proyectos.
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+    <app-project-form (saved)="onSaved()"></app-project-form>
+</div>

@@ -1,0 +1,83 @@
+<p-dialog
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+    [modal]="true"
+    [style]="{ width: '480px' }"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="isEditing ? 'Editar proyecto' : 'Nuevo proyecto'"
+>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="p-fluid">
+        <div class="field">
+            <label for="name">Nombre</label>
+            <input id="name" type="text" pInputText formControlName="name" maxlength="200" />
+            <small class="p-error" *ngIf="name.touched && name.invalid">
+                <ng-container *ngIf="name.errors?.['required']">El nombre es obligatorio.</ng-container>
+                <ng-container *ngIf="name.errors?.['maxlength']">Máximo 200 caracteres.</ng-container>
+                <ng-container *ngIf="name.errors?.['server']">{{ name.errors?.['server'] }}</ng-container>
+            </small>
+        </div>
+
+        <div class="field">
+            <label for="description">Descripción</label>
+            <textarea
+                id="description"
+                pInputTextarea
+                formControlName="description"
+                rows="3"
+                maxlength="2000"
+            ></textarea>
+            <small class="p-error" *ngIf="description.touched && description.errors?.['maxlength']">
+                Máximo 2000 caracteres.
+            </small>
+        </div>
+
+        <div class="formgrid grid">
+            <div class="field col-12 md:col-6">
+                <label for="startDate">Fecha de inicio</label>
+                <p-calendar
+                    inputId="startDate"
+                    formControlName="startDate"
+                    dateFormat="yy-mm-dd"
+                    [showIcon]="true"
+                    appendTo="body"
+                ></p-calendar>
+                <small class="p-error" *ngIf="startDate.touched && startDate.errors?.['required']">
+                    La fecha de inicio es obligatoria.
+                </small>
+            </div>
+
+            <div class="field col-12 md:col-6">
+                <label for="expectedEndDate">Fecha prevista de fin</label>
+                <p-calendar
+                    inputId="expectedEndDate"
+                    formControlName="expectedEndDate"
+                    dateFormat="yy-mm-dd"
+                    [showIcon]="true"
+                    appendTo="body"
+                ></p-calendar>
+            </div>
+        </div>
+
+        <small class="p-error block mb-2" *ngIf="form.errors?.['dateRange'] && form.touched">
+            La fecha prevista de fin no puede ser anterior a la fecha de inicio.
+        </small>
+
+        <div class="field" *ngIf="isEditing">
+            <label for="status">Estado</label>
+            <p-dropdown
+                inputId="status"
+                [options]="statusOptions"
+                formControlName="status"
+                optionLabel="label"
+                optionValue="value"
+                appendTo="body"
+            ></p-dropdown>
+        </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancelar" class="p-button-text" (click)="close()" [disabled]="saving()"></button>
+        <button pButton type="button" label="Guardar" icon="pi pi-check" (click)="submit()" [loading]="saving()"></button>
+    </ng-template>
+</p-dialog>
