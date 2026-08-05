@@ -1,0 +1,25 @@
+<div class="layout-topbar">
+    <a class="layout-topbar-logo" routerLink="/projects">
+        <img src="assets/layout/images/{{layoutService.config().colorScheme === 'light' ? 'logo-dark' : 'logo-white'}}.svg" alt="logo">
+        <span>AgileBoard</span>
+    </a>
+
+    <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
+        <i class="pi pi-bars"></i>
+    </button>
+
+    <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button" (click)="layoutService.showProfileSidebar()">
+        <i class="pi pi-ellipsis-v"></i>
+    </button>
+
+    <div #topbarmenu class="layout-topbar-menu" [ngClass]="{'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible}">
+        <span class="flex align-items-center mr-2 font-medium" *ngIf="authService.currentUser$ | async as user">
+            <i class="pi pi-user mr-2"></i>
+            <span>{{ user.name }}</span>
+        </span>
+        <button class="p-link layout-topbar-button" (click)="logout()" aria-label="Cerrar sesión">
+            <i class="pi pi-sign-out"></i>
+            <span>Cerrar sesión</span>
+        </button>
+    </div>
+</div>
