@@ -1,6 +1,13 @@
-# AgileBoard — Backend
+# AgileBoard — Plataforma de gestión Scrum / Kanban
 
-Backend de una plataforma de gestión de proyectos **Scrum** y tableros **Kanban**: autenticación, proyectos, miembros, columnas, tareas con orden persistente, tablero en tiempo real y reportes en PDF/Excel. Construido con **.NET 8** y **arquitectura hexagonal**, listo para conectarse con un frontend Angular.
+Monorepo de una plataforma de gestión de proyectos **Scrum** con tableros **Kanban en tiempo real**:
+
+- **Backend** — .NET 8, **arquitectura hexagonal**, EF Core + PostgreSQL, JWT, SignalR, reportes PDF/Excel. *(Documentado en detalle en este README.)*
+- **Frontend** — Angular 17 + PrimeNG (plantilla **Sakai**), tablero con drag & drop optimista y SignalR. *(Ver [`frontend/README.md`](frontend/README.md).)*
+
+Todo se levanta con un solo `docker compose up --build -d` (PostgreSQL + API + SPA con Nginx). El **modelo de datos** está al final: [Diagrama de base de datos](#diagrama-de-base-de-datos).
+
+> **Declaración de uso de inteligencia artificial:** este proyecto se construyó con asistencia de **Claude (Anthropic)** en el diseño de arquitectura, la generación de código (backend y frontend), la configuración de EF Core y migraciones, las pruebas y la documentación. Todas las decisiones se revisaron y validaron compilando, ejecutando las pruebas (`dotnet test` / `ng test`) y probando contra el stack real. El detalle por capa está en este README (backend) y en [`frontend/README.md`](frontend/README.md).
 
 ---
 
@@ -72,7 +79,7 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-Esto levanta PostgreSQL y la API. La API espera a que PostgreSQL esté *healthy*, **aplica las migraciones** y siembra los usuarios. Verificación:
+Esto levanta **PostgreSQL + API + Frontend (Nginx)**. La API espera a que PostgreSQL esté *healthy*, **aplica las migraciones** y siembra los usuarios. Verificación:
 
 ```bash
 docker compose ps
@@ -81,7 +88,9 @@ docker compose ps
 curl http://localhost:8080/health
 ```
 
-- Swagger: `http://localhost:8080/swagger`
+- **Aplicación (SPA):** `http://localhost:8090` — login `admin@agileboard.local` / `Admin123*`.
+- **API / Swagger:** `http://localhost:8080/swagger`
+- El navegador consume `/api` y `/hubs` a través de Nginx (mismo origen, sin CORS).
 - Detener y limpiar (incluye el volumen de datos): `docker compose down -v`
 
 ## 7. Ejecución local
@@ -310,7 +319,11 @@ Hub:   /hubs/boards                                 (JWT; JoinBoard / LeaveBoard
 
 ## Diagrama de base de datos
 
-Ver [`docs/database-diagram.md`](docs/database-diagram.md) (Mermaid) e instrucciones para exportarlo a PNG/SVG.
+![Modelo de base de datos de AgileBoard](docs/database-diagram.png)
+
+*Notación entidad-relación (crow's foot) con claves primarias (PK), foráneas (FK) y única (UK), y cardinalidades. Fuente editable: [`docs/database-diagram.mmd`](docs/database-diagram.mmd) · versión SVG: [`docs/database-diagram.svg`](docs/database-diagram.svg).*
+
+Las **migraciones incrementales** generadas por EF Core que construyen este esquema desde cero están en [`src/AgileBoard.Infrastructure/Persistence/Migrations/`](src/AgileBoard.Infrastructure/Persistence/Migrations): `InitialIdentityAndProjects` → `AddBoardColumnsAndTasks` → `AddOrderingIndexes` → `SeedInitialUsers`.
 
 ## Plan de commits sugerido
 
