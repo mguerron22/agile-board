@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -33,6 +33,12 @@ export class BoardPageComponent implements OnInit, OnDestroy {
 
     readonly priorityOptions = TASK_PRIORITY_OPTIONS;
     readonly downloading = signal(false);
+    readonly connectedUserIds = signal<string[]>([]);
+    readonly connectedUsers = computed(() => {
+        const members = this.state.members();
+        return this.connectedUserIds().map(id => members.find(m => m.userId === id)?.name ?? 'Usuario');
+    });
+    readonly connectedNames = computed(() => this.connectedUsers().join(', '));
     projectId = '';
 
     private readonly destroyRef = inject(DestroyRef);
@@ -126,7 +132,19 @@ export class BoardPageComponent implements OnInit, OnDestroy {
             .subscribe(project => this.state.updateProject(project));
         this.realtime.reconnected$
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => this.loadBoard());
+            .subscribe(() => {
+                this.connectedUserIds.set([]);
+                this.loadBoard();
+            });
+
+        this.realtime.userJoined$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(event =>
+                this.connectedUserIds.update(ids => (ids.includes(event.userId) ? ids : [...ids, event.userId]))
+            );
+        this.realtime.userLeft$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(event => this.connectedUserIds.update(ids => ids.filter(id => id !== event.userId)));
 
         void this.realtime.connect().then(() => this.realtime.joinBoard(this.projectId));
     }

@@ -7,6 +7,15 @@
                 <i class="pi pi-circle-fill" style="font-size: 0.6rem"></i>
                 {{ statusLabel(realtime.status()) }}
             </span>
+            <span
+                *ngIf="connectedUsers().length > 0"
+                class="text-sm flex align-items-center gap-1 text-color-secondary"
+                [pTooltip]="connectedNames()"
+                tooltipPosition="bottom"
+            >
+                <i class="pi pi-users"></i>
+                {{ connectedUsers().length }}
+            </span>
         </div>
 
         <form [formGroup]="filterForm" class="flex flex-wrap align-items-center gap-2">
