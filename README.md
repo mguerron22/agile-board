@@ -325,23 +325,6 @@ Hub:   /hubs/boards                                 (JWT; JoinBoard / LeaveBoard
 
 Las **migraciones incrementales** generadas por EF Core que construyen este esquema desde cero están en [`src/AgileBoard.Infrastructure/Persistence/Migrations/`](src/AgileBoard.Infrastructure/Persistence/Migrations): `InitialIdentityAndProjects` → `AddBoardColumnsAndTasks` → `AddOrderingIndexes` → `SeedInitialUsers`.
 
-## Plan de commits sugerido
-
-```
-chore: create hexagonal backend solution
-feat: add core project and user domain models
-feat: configure PostgreSQL persistence
-feat: add JWT authentication
-feat: implement project management
-feat: implement project column management
-feat: implement task management and ordering
-feat: add SignalR board synchronization
-feat: add PDF and Excel report exporters
-test: add application and domain unit tests
-chore: add Docker configuration
-docs: complete backend README
-```
-
 ## Checklist final de validación
 
 - [x] La solución compila (`dotnet build AgileBoard.sln` → 0 errores, 0 advertencias).
